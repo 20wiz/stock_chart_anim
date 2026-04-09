@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
-import stocksRouter from "./stocks";
+import stocksRouter from "./kis-stocks";
 
 const router: IRouter = Router();
 

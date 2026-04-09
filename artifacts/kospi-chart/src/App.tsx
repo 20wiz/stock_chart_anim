@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useEffect } from "react";
-import Home from "@/pages/home";
+import Home from "@/pages/kis-home";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
