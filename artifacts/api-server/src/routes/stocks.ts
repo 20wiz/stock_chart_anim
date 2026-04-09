@@ -32,6 +32,8 @@ const STOCKS = [
   { symbol: "066570", name: "LG전자", market: "KOSPI" },
   { symbol: "017670", name: "SK텔레콤", market: "KOSPI" },
   { symbol: "030200", name: "KT", market: "KOSPI" },
+  { symbol: "KOSPI", name: "KOSPI 지수", market: "INDEX" },
+  { symbol: "NASDAQ", name: "NASDAQ 지수", market: "INDEX" },
 ];
 
 const STOCK_BASE_PRICES: Record<string, number> = {
@@ -55,6 +57,8 @@ const STOCK_BASE_PRICES: Record<string, number> = {
   "066570": 118000,
   "017670": 52000,
   "030200": 38000,
+  KOSPI: 2650,
+  NASDAQ: 17800,
 };
 
 function generateOhlcvData(

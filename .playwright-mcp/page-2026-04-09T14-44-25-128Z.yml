@@ -1,0 +1,64 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - combobox [ref=e7]:
+          - generic: 005930삼성전자
+          - img [ref=e8]
+        - generic [ref=e10]:
+          - generic [ref=e11]:
+            - generic [ref=e12]: "100"
+            - generic [ref=e13]: +800 (+0.87%)
+          - generic [ref=e14]: KOSPI • 2026-04-09
+      - generic [ref=e15]:
+        - generic [ref=e16]:
+          - button "MA20" [pressed] [ref=e18]
+          - button "MA60" [pressed] [ref=e20]
+          - button "MA120" [pressed] [ref=e22]
+        - button "순차 그리기" [ref=e24]
+        - group [ref=e27]:
+          - radio "3M" [ref=e28]
+          - radio "6M" [ref=e29]
+          - radio "1Y" [checked] [ref=e30]
+          - radio "2Y" [ref=e31]
+          - radio "3Y" [ref=e32]
+    - generic [ref=e33]:
+      - generic [ref=e34]:
+        - generic [ref=e36]: Loading Data...
+        - generic [ref=e38]:
+          - table [ref=e41]:
+            - row [ref=e42]:
+              - cell [ref=e43]
+              - cell [ref=e44]:
+                - link "Charting by TradingView" [ref=e48] [cursor=pointer]:
+                  - /url: https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart&utm_source=localhost/
+                  - img [ref=e49]
+              - cell [ref=e53]
+            - row [ref=e54]:
+              - cell [ref=e55]
+              - cell [ref=e56]
+              - cell [ref=e60]
+          - table [ref=e63]:
+            - row [ref=e64]:
+              - cell [ref=e65]
+              - cell [ref=e66]:
+                - link "Charting by TradingView" [ref=e70] [cursor=pointer]:
+                  - /url: https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart&utm_source=localhost/
+                  - img [ref=e71]
+              - cell [ref=e75]
+      - generic [ref=e76]:
+        - generic [ref=e78]: Loading RSI...
+        - table [ref=e82]:
+          - row [ref=e83]:
+            - cell
+            - cell [ref=e84]:
+              - link "Charting by TradingView" [ref=e88] [cursor=pointer]:
+                - /url: https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart&utm_source=localhost/
+                - img [ref=e89]
+            - cell
+          - row [ref=e93]:
+            - cell
+            - cell [ref=e94]
+            - cell
+  - region "Notifications (F8)":
+    - list

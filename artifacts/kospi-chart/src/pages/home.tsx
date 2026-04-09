@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { format, subMonths, subYears } from "date-fns";
-import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
+import { motion, AnimatePresence, animate } from "framer-motion";
 import { 
   useListStocks, 
   useGetOhlcv, 
@@ -16,22 +16,34 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 type DateRange = "3M" | "6M" | "1Y" | "2Y" | "3Y";
 
-function AnimatedNumber({ value }: { value: number }) {
-  const motionValue = useMotionValue(value);
-  const spring = useSpring(motionValue, { stiffness: 80, damping: 18 });
-  const [display, setDisplay] = useState(value);
+/** 종목이 바뀔 때만 100부터 현재가까지 카운트업; 같은 종목에서 기간만 바꾸면 즉시 갱신 */
+function CountUpPrice({ value, symbol }: { value: number | null; symbol: string }) {
+  const [display, setDisplay] = useState(100);
+  const prevSymbolRef = useRef<string | null>(null);
 
   useEffect(() => {
-    motionValue.set(value);
-  }, [value, motionValue]);
+    if (value == null) {
+      setDisplay(100);
+      return;
+    }
+    const isSymbolChange = prevSymbolRef.current !== symbol;
+    prevSymbolRef.current = symbol;
+    if (isSymbolChange) {
+      setDisplay(100);
+      const ctrl = animate(100, value, {
+        duration: 1.15,
+        ease: [0.22, 1, 0.36, 1],
+        onUpdate: (v) => setDisplay(Math.round(v)),
+      });
+      return () => ctrl.stop();
+    }
+    setDisplay(Math.round(value));
+    return undefined;
+  }, [symbol, value]);
 
-  useEffect(() => {
-    const unsubscribe = spring.on("change", (v) => {
-      setDisplay(Math.round(v));
-    });
-    return unsubscribe;
-  }, [spring]);
-
+  if (value == null) {
+    return <>---</>;
+  }
   return <>{display.toLocaleString()}</>;
 }
 
@@ -41,6 +53,8 @@ export default function Home() {
   const [showMa20, setShowMa20] = useState(true);
   const [showMa60, setShowMa60] = useState(true);
   const [showMa120, setShowMa120] = useState(true);
+  const [sequentialDraw, setSequentialDraw] = useState(false);
+  const [sequentialStep, setSequentialStep] = useState<number | null>(null);
   const prevSymbol = useRef(symbol);
   const [chartKey, setChartKey] = useState(0);
 
@@ -79,6 +93,30 @@ export default function Home() {
       setChartKey(k => k + 1);
     }
   }, [symbol]);
+
+  useEffect(() => {
+    if (!sequentialDraw) {
+      setSequentialStep(null);
+      return;
+    }
+    if (!ohlcvData?.length || !indicatorsData?.length) {
+      return;
+    }
+
+    setSequentialStep(1);
+    let step = 1;
+    const id = window.setInterval(() => {
+      step += 1;
+      if (step > 6) {
+        window.clearInterval(id);
+        setSequentialStep(6);
+        return;
+      }
+      setSequentialStep(step);
+    }, 300);
+
+    return () => window.clearInterval(id);
+  }, [sequentialDraw, symbol, dateRange, ohlcvData, indicatorsData]);
 
   const currentStock = stocks?.find(s => s.symbol === symbol);
   const latestCandle = ohlcvData && ohlcvData.length > 0 ? ohlcvData[ohlcvData.length - 1] : null;
@@ -158,7 +196,11 @@ export default function Home() {
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.25, ease: "easeOut" }}
                 >
-                  {latestCandle ? <AnimatedNumber value={latestCandle.close} /> : "---"}
+                  {latestCandle ? (
+                    <CountUpPrice value={latestCandle.close} symbol={symbol} />
+                  ) : (
+                    "---"
+                  )}
                 </motion.span>
               </AnimatePresence>
 
@@ -218,6 +260,24 @@ export default function Home() {
               </motion.div>
             ))}
           </div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.38, type: "spring", stiffness: 300, damping: 20 }}
+            whileTap={{ scale: 0.88 }}
+          >
+            <Toggle
+              pressed={sequentialDraw}
+              onPressedChange={setSequentialDraw}
+              variant="outline"
+              size="sm"
+              className="font-mono text-xs transition-all duration-150 data-[state=on]:bg-emerald-500/15 data-[state=on]:text-emerald-400 data-[state=on]:border-emerald-500/35"
+              title="캔들, 이동평균, 거래량, RSI를 0.3초 간격으로 순서대로 표시"
+            >
+              순차 그리기
+            </Toggle>
+          </motion.div>
 
           <div className="h-6 w-px bg-border hidden md:block" />
 
@@ -289,6 +349,7 @@ export default function Home() {
                   showMa20={showMa20}
                   showMa60={showMa60}
                   showMa120={showMa120}
+                  sequentialStep={sequentialStep}
                 />
               </motion.div>
             )}
@@ -331,7 +392,7 @@ export default function Home() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3, ease: "easeOut", delay: 0.05 }}
               >
-                <RsiChart indicators={indicatorsData} />
+                <RsiChart indicators={indicatorsData} sequentialStep={sequentialStep} />
               </motion.div>
             )}
           </AnimatePresence>
