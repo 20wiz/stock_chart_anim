@@ -13,7 +13,15 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  ErrorResponse,
+  GetIndicatorsParams,
+  GetOhlcvParams,
+  HealthStatus,
+  Indicator,
+  OhlcvCandle,
+  Stock,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
 import type { ErrorType } from "../custom-fetch";
@@ -92,6 +100,298 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns a list of available KOSPI stocks
+ * @summary List available stocks
+ */
+export const getListStocksUrl = () => {
+  return `/api/stocks`;
+};
+
+export const listStocks = async (options?: RequestInit): Promise<Stock[]> => {
+  return customFetch<Stock[]>(getListStocksUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListStocksQueryKey = () => {
+  return [`/api/stocks`] as const;
+};
+
+export const getListStocksQueryOptions = <
+  TData = Awaited<ReturnType<typeof listStocks>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listStocks>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListStocksQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listStocks>>> = ({
+    signal,
+  }) => listStocks({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listStocks>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListStocksQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listStocks>>
+>;
+export type ListStocksQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List available stocks
+ */
+
+export function useListStocks<
+  TData = Awaited<ReturnType<typeof listStocks>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listStocks>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListStocksQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns daily OHLCV candle data for the given stock symbol
+ * @summary Get OHLCV candle data for a stock
+ */
+export const getGetOhlcvUrl = (symbol: string, params?: GetOhlcvParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/stocks/${symbol}/ohlcv?${stringifiedParams}`
+    : `/api/stocks/${symbol}/ohlcv`;
+};
+
+export const getOhlcv = async (
+  symbol: string,
+  params?: GetOhlcvParams,
+  options?: RequestInit,
+): Promise<OhlcvCandle[]> => {
+  return customFetch<OhlcvCandle[]>(getGetOhlcvUrl(symbol, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetOhlcvQueryKey = (
+  symbol: string,
+  params?: GetOhlcvParams,
+) => {
+  return [`/api/stocks/${symbol}/ohlcv`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetOhlcvQueryOptions = <
+  TData = Awaited<ReturnType<typeof getOhlcv>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  symbol: string,
+  params?: GetOhlcvParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getOhlcv>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetOhlcvQueryKey(symbol, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getOhlcv>>> = ({
+    signal,
+  }) => getOhlcv(symbol, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!symbol,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getOhlcv>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetOhlcvQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getOhlcv>>
+>;
+export type GetOhlcvQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get OHLCV candle data for a stock
+ */
+
+export function useGetOhlcv<
+  TData = Awaited<ReturnType<typeof getOhlcv>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  symbol: string,
+  params?: GetOhlcvParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getOhlcv>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetOhlcvQueryOptions(symbol, params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns moving averages (MA20, MA60, MA120) and RSI for the given stock
+ * @summary Get technical indicators for a stock
+ */
+export const getGetIndicatorsUrl = (
+  symbol: string,
+  params?: GetIndicatorsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/stocks/${symbol}/indicators?${stringifiedParams}`
+    : `/api/stocks/${symbol}/indicators`;
+};
+
+export const getIndicators = async (
+  symbol: string,
+  params?: GetIndicatorsParams,
+  options?: RequestInit,
+): Promise<Indicator[]> => {
+  return customFetch<Indicator[]>(getGetIndicatorsUrl(symbol, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetIndicatorsQueryKey = (
+  symbol: string,
+  params?: GetIndicatorsParams,
+) => {
+  return [
+    `/api/stocks/${symbol}/indicators`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetIndicatorsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getIndicators>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  symbol: string,
+  params?: GetIndicatorsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getIndicators>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetIndicatorsQueryKey(symbol, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getIndicators>>> = ({
+    signal,
+  }) => getIndicators(symbol, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!symbol,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getIndicators>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetIndicatorsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getIndicators>>
+>;
+export type GetIndicatorsQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get technical indicators for a stock
+ */
+
+export function useGetIndicators<
+  TData = Awaited<ReturnType<typeof getIndicators>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  symbol: string,
+  params?: GetIndicatorsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getIndicators>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetIndicatorsQueryOptions(symbol, params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

@@ -8,3 +8,63 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface Stock {
+  symbol: string;
+  name: string;
+  market: string;
+}
+
+export interface OhlcvCandle {
+  /** Date in YYYY-MM-DD format */
+  date: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+export interface Indicator {
+  /** Date in YYYY-MM-DD format */
+  date: string;
+  /** @nullable */
+  ma20: number | null;
+  /** @nullable */
+  ma60: number | null;
+  /** @nullable */
+  ma120: number | null;
+  /** @nullable */
+  rsi: number | null;
+}
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export type GetOhlcvParams = {
+  /**
+   * Start date in YYYY-MM-DD format
+   */
+  from?: string;
+  /**
+   * End date in YYYY-MM-DD format
+   */
+  to?: string;
+  /**
+   * Number of candles to return
+   */
+  limit?: number;
+};
+
+export type GetIndicatorsParams = {
+  /**
+   * Start date in YYYY-MM-DD format
+   */
+  from?: string;
+  /**
+   * End date in YYYY-MM-DD format
+   */
+  to?: string;
+  limit?: number;
+};

@@ -25,3 +25,25 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Artifacts
+
+### KOSPI 차트 (`artifacts/kospi-chart`, preview path: `/`)
+
+React + Vite web app. KOSPI daily candlestick chart with technical indicators.
+
+**Features:**
+- Candlestick chart using lightweight-charts library (Korean style: red=up, blue=down)
+- Volume histogram panel
+- MA20, MA60, MA120 moving average overlays (toggleable)
+- RSI indicator panel with 70/30 overbought/oversold lines
+- Stock selector (20 KOSPI stocks)
+- Date range selector: 3M, 6M, 1Y, 2Y, 3Y
+- Real-time price, change, and % change display
+
+**API endpoints (api-server):**
+- `GET /api/stocks` — list available KOSPI stocks
+- `GET /api/stocks/:symbol/ohlcv` — get OHLCV candle data
+- `GET /api/stocks/:symbol/indicators` — get MA20/60/120 and RSI data
+
+**Note:** Stock data is generated algorithmically (no external API key needed). The data generator uses a seeded RNG based on the stock symbol to ensure consistent, realistic price movements.

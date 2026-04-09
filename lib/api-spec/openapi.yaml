@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: stocks
+    description: Stock market data operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,114 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /stocks:
+    get:
+      operationId: listStocks
+      tags: [stocks]
+      summary: List available stocks
+      description: Returns a list of available KOSPI stocks
+      responses:
+        "200":
+          description: List of stocks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Stock"
+
+  /stocks/{symbol}/ohlcv:
+    get:
+      operationId: getOhlcv
+      tags: [stocks]
+      summary: Get OHLCV candle data for a stock
+      description: Returns daily OHLCV candle data for the given stock symbol
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            description: Start date in YYYY-MM-DD format
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            description: End date in YYYY-MM-DD format
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            description: Number of candles to return
+      responses:
+        "200":
+          description: OHLCV candle data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OhlcvCandle"
+        "404":
+          description: Stock not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stocks/{symbol}/indicators:
+    get:
+      operationId: getIndicators
+      tags: [stocks]
+      summary: Get technical indicators for a stock
+      description: Returns moving averages (MA20, MA60, MA120) and RSI for the given stock
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            description: Start date in YYYY-MM-DD format
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            description: End date in YYYY-MM-DD format
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Technical indicators data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Indicator"
+        "404":
+          description: Stock not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +144,69 @@ components:
       required:
         - status
 
+    Stock:
+      type: object
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+        market:
+          type: string
+      required:
+        - symbol
+        - name
+        - market
+
+    OhlcvCandle:
+      type: object
+      properties:
+        date:
+          type: string
+          description: Date in YYYY-MM-DD format
+        open:
+          type: number
+        high:
+          type: number
+        low:
+          type: number
+        close:
+          type: number
+        volume:
+          type: number
+      required:
+        - date
+        - open
+        - high
+        - low
+        - close
+        - volume
+
+    Indicator:
+      type: object
+      properties:
+        date:
+          type: string
+          description: Date in YYYY-MM-DD format
+        ma20:
+          type: ["number", "null"]
+        ma60:
+          type: ["number", "null"]
+        ma120:
+          type: ["number", "null"]
+        rsi:
+          type: ["number", "null"]
+      required:
+        - date
+        - ma20
+        - ma60
+        - ma120
+        - rsi
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

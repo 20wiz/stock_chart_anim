@@ -6,4 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./errorResponse";
+export * from "./getIndicatorsParams";
+export * from "./getOhlcvParams";
 export * from "./healthStatus";
+export * from "./indicator";
+export * from "./ohlcvCandle";
+export * from "./stock";

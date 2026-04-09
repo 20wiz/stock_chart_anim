@@ -14,3 +14,61 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Returns a list of available KOSPI stocks
+ * @summary List available stocks
+ */
+export const ListStocksResponseItem = zod.object({
+  symbol: zod.string(),
+  name: zod.string(),
+  market: zod.string(),
+});
+export const ListStocksResponse = zod.array(ListStocksResponseItem);
+
+/**
+ * Returns daily OHLCV candle data for the given stock symbol
+ * @summary Get OHLCV candle data for a stock
+ */
+export const GetOhlcvParams = zod.object({
+  symbol: zod.coerce.string(),
+});
+
+export const GetOhlcvQueryParams = zod.object({
+  from: zod.coerce.string().optional(),
+  to: zod.coerce.string().optional(),
+  limit: zod.coerce.number().optional(),
+});
+
+export const GetOhlcvResponseItem = zod.object({
+  date: zod.string().describe("Date in YYYY-MM-DD format"),
+  open: zod.number(),
+  high: zod.number(),
+  low: zod.number(),
+  close: zod.number(),
+  volume: zod.number(),
+});
+export const GetOhlcvResponse = zod.array(GetOhlcvResponseItem);
+
+/**
+ * Returns moving averages (MA20, MA60, MA120) and RSI for the given stock
+ * @summary Get technical indicators for a stock
+ */
+export const GetIndicatorsParams = zod.object({
+  symbol: zod.coerce.string(),
+});
+
+export const GetIndicatorsQueryParams = zod.object({
+  from: zod.coerce.string().optional(),
+  to: zod.coerce.string().optional(),
+  limit: zod.coerce.number().optional(),
+});
+
+export const GetIndicatorsResponseItem = zod.object({
+  date: zod.string().describe("Date in YYYY-MM-DD format"),
+  ma20: zod.number().nullable(),
+  ma60: zod.number().nullable(),
+  ma120: zod.number().nullable(),
+  rsi: zod.number().nullable(),
+});
+export const GetIndicatorsResponse = zod.array(GetIndicatorsResponseItem);
