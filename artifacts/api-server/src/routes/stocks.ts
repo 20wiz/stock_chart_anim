@@ -36,6 +36,13 @@ const STOCKS = [
   { symbol: "030200", name: "KT", market: "KOSPI" },
   { symbol: "KOSPI", name: "KOSPI 지수", market: "INDEX" },
   { symbol: "NASDAQ", name: "NASDAQ 지수", market: "INDEX" },
+  { symbol: "AAPL", name: "Apple", market: "NASDAQ" },
+  { symbol: "MSFT", name: "Microsoft", market: "NASDAQ" },
+  { symbol: "NVDA", name: "NVIDIA", market: "NASDAQ" },
+  { symbol: "GOOGL", name: "Alphabet A", market: "NASDAQ" },
+  { symbol: "AMZN", name: "Amazon", market: "NASDAQ" },
+  { symbol: "META", name: "Meta", market: "NASDAQ" },
+  { symbol: "TSLA", name: "Tesla", market: "NASDAQ" },
 ];
 
 function reqMarketLog(req: Request): MarketLog {

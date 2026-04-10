@@ -23,6 +23,13 @@ export const STOCK_BASE_PRICES: Record<string, number> = {
   "030200": 38000,
   KOSPI: 2650,
   NASDAQ: 17800,
+  AAPL: 230,
+  MSFT: 420,
+  NVDA: 130,
+  GOOGL: 175,
+  AMZN: 200,
+  META: 600,
+  TSLA: 250,
 };
 
 export type OhlcvRow = {

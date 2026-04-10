@@ -37,7 +37,7 @@ pnpm --filter @workspace/api-server build
 | 패키지 | 파일 | 변수 |
 |--------|------|------|
 | `artifacts/kospi-chart` | `.env` | `PORT`, `BASE_PATH`, (선택) `API_PROXY_TARGET` — 기본 프록시 대상 `http://127.0.0.1:3000` |
-| `artifacts/api-server` | `.env` | `PORT` |
+| `artifacts/api-server` | `.env` | `PORT`, (선택) **한국투자 Open API** `KIS_APP_KEY`, `KIS_APP_SECRET`, `KIS_BASE_URL` — 설정 시 일봉을 KIS 우선 조회, 실패 시 Yahoo·합성으로 폴백. 자세한 항목은 `artifacts/api-server/.env.example` 참고. |
 
 `api-server`의 `pnpm start`는 **Node.js 20.6+**의 `--env-file=.env`로 위 파일을 읽습니다.
 

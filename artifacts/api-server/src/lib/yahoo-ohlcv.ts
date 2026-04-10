@@ -20,8 +20,11 @@ type YahooChartArrayResult = {
 export function toYahooSymbol(internalSymbol: string): string {
   if (internalSymbol === "KOSPI") return "^KS11";
   if (internalSymbol === "NASDAQ") return "^IXIC";
-  const padded = internalSymbol.padStart(6, "0");
-  return `${padded}.KS`;
+  if (/^\d{1,6}$/.test(internalSymbol)) {
+    const padded = internalSymbol.padStart(6, "0");
+    return `${padded}.KS`;
+  }
+  return internalSymbol.toUpperCase();
 }
 
 function ensurePeriodRange(fromDate: Date, toDate: Date): { period1: Date; period2: Date } {

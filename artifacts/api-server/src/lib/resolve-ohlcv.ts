@@ -1,3 +1,5 @@
+import { kisConfigured } from "./kis-auth.js";
+import { fetchKisDailyOhlcv } from "./kis-ohlcv.js";
 import { generateOhlcvData, type OhlcvRow } from "./mock-candles.js";
 import { fetchYahooDailyOhlcv } from "./yahoo-ohlcv.js";
 
@@ -9,9 +11,21 @@ function useMockOnly(): boolean {
   return process.env.USE_MOCK_MARKET_DATA === "true" || process.env.USE_MOCK_MARKET_DATA === "1";
 }
 
+function useKisFirst(): boolean {
+  if (useMockOnly()) return false;
+  if (
+    process.env.USE_KIS_MARKET_DATA === "false" ||
+    process.env.USE_KIS_MARKET_DATA === "0"
+  ) {
+    return false;
+  }
+  return kisConfigured();
+}
+
 /**
- * `USE_MOCK_MARKET_DATA`가 아니면 Yahoo Finance 일봉을 사용하고,
- * 빈 응답·오류 시 합성 데이터로 폴백합니다.
+ * 1) `USE_MOCK_MARKET_DATA`면 합성만.
+ * 2) KIS 앱키가 있고 비활성화되지 않았으면 한국투자 일봉 우선.
+ * 3) 실패·빈 응답 시 Yahoo 일봉, 그다음 합성.
  */
 export async function resolveOhlcv(
   symbol: string,
@@ -21,6 +35,27 @@ export async function resolveOhlcv(
 ): Promise<OhlcvRow[]> {
   if (useMockOnly()) {
     return generateOhlcvData(symbol, fromDate, toDate);
+  }
+
+  if (useKisFirst()) {
+    try {
+      const kisRows = await fetchKisDailyOhlcv(symbol, fromDate, toDate);
+      if (kisRows.length > 0) {
+        return kisRows;
+      }
+      log.warn({
+        msg: "market_data_kis_empty_fallback_yahoo",
+        symbol,
+        from: fromDate.toISOString().split("T")[0],
+        to: toDate.toISOString().split("T")[0],
+      });
+    } catch (err) {
+      log.warn({
+        msg: "market_data_kis_error_fallback_yahoo",
+        symbol,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
   }
 
   try {

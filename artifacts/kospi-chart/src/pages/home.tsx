@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Toggle } from "@/components/ui/toggle";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLocalYmdKey } from "@/hooks/use-local-ymd-key";
 
 type DateRange = "3M" | "6M" | "1Y" | "2Y" | "3Y";
 
@@ -60,17 +61,30 @@ export default function Home() {
 
   const { data: stocks, isLoading: isLoadingStocks } = useListStocks();
 
-  const to = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
-  const from = useMemo(() => {
-    const now = new Date();
+  const todayYmd = useLocalYmdKey();
+  const { from, to } = useMemo(() => {
+    const anchor = new Date(`${todayYmd}T12:00:00`);
+    const toStr = todayYmd;
+    let fromStr: string;
     switch (dateRange) {
-      case "3M": return format(subMonths(now, 3), "yyyy-MM-dd");
-      case "6M": return format(subMonths(now, 6), "yyyy-MM-dd");
-      case "1Y": return format(subYears(now, 1), "yyyy-MM-dd");
-      case "2Y": return format(subYears(now, 2), "yyyy-MM-dd");
-      case "3Y": return format(subYears(now, 3), "yyyy-MM-dd");
+      case "3M":
+        fromStr = format(subMonths(anchor, 3), "yyyy-MM-dd");
+        break;
+      case "6M":
+        fromStr = format(subMonths(anchor, 6), "yyyy-MM-dd");
+        break;
+      case "1Y":
+        fromStr = format(subYears(anchor, 1), "yyyy-MM-dd");
+        break;
+      case "2Y":
+        fromStr = format(subYears(anchor, 2), "yyyy-MM-dd");
+        break;
+      case "3Y":
+        fromStr = format(subYears(anchor, 3), "yyyy-MM-dd");
+        break;
     }
-  }, [dateRange]);
+    return { from: fromStr, to: toStr };
+  }, [dateRange, todayYmd]);
 
   const ohlcvParams = useMemo(() => ({ from, to, limit: 1000 }), [from, to]);
   const indicatorsParams = useMemo(() => ({ from, to, limit: 1000 }), [from, to]);

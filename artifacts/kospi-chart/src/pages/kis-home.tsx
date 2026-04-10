@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { format, subMonths, subYears } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
@@ -10,6 +10,7 @@ import {
   type StockPreset,
 } from "@/lib/kis-api";
 import { KisStockChart } from "@/components/kis-stock-chart";
+import { useLocalYmdKey } from "@/hooks/use-local-ymd-key";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -82,11 +83,11 @@ function CountUp({ value, digits = 0 }: { value: number | null; digits?: number 
 }
 
 export default function KisHome() {
-  const today = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
+  const todayYmd = useLocalYmdKey();
   const [symbol, setSymbol] = useState("kr-index:KOSPI");
   const [rangePreset, setRangePreset] = useState<RangePreset>("6M");
-  const [customFrom, setCustomFrom] = useState(getRangeFromPreset("6M"));
-  const [customTo, setCustomTo] = useState(today);
+  const [customFrom, setCustomFrom] = useState(() => getRangeFromPreset("6M"));
+  const [customTo, setCustomTo] = useState(() => format(new Date(), "yyyy-MM-dd"));
   const [timeframe, setTimeframe] = useState<Timeframe>("D");
   const [chartType, setChartType] = useState<ChartType>("candles");
   const [adjusted, setAdjusted] = useState(true);
@@ -111,13 +112,16 @@ export default function KisHome() {
 
   useEffect(() => {
     if (rangePreset !== "CUSTOM") {
-      setCustomFrom(getRangeFromPreset(rangePreset));
-      setCustomTo(today);
+      const anchor = new Date(`${todayYmd}T12:00:00`);
+      setCustomFrom(getRangeFromPreset(rangePreset, anchor));
+      setCustomTo(todayYmd);
     }
-  }, [rangePreset, today]);
+  }, [rangePreset, todayYmd]);
 
-  const from = rangePreset === "CUSTOM" ? customFrom : getRangeFromPreset(rangePreset);
-  const to = rangePreset === "CUSTOM" ? customTo : today;
+  const rangeAnchor = new Date(`${todayYmd}T12:00:00`);
+  const from =
+    rangePreset === "CUSTOM" ? customFrom : getRangeFromPreset(rangePreset, rangeAnchor);
+  const to = rangePreset === "CUSTOM" ? customTo : todayYmd;
   const priceDigits = symbol.startsWith("kr-stock:") ? 0 : 2;
 
   const ohlcvQuery = useQuery({
