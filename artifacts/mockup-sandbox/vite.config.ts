@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 import { mockupPreviewPlugin } from "./mockupPreviewPlugin";
+import { normalizeViteBasePath } from "../kospi-chart/vite-base-path";
 
 const rawPort = process.env.PORT;
 
@@ -19,13 +20,15 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-const basePath = process.env.BASE_PATH;
+const rawBasePath = process.env.BASE_PATH;
 
-if (!basePath) {
+if (!rawBasePath?.trim()) {
   throw new Error(
     "BASE_PATH environment variable is required but was not provided.",
   );
 }
+
+const basePath = normalizeViteBasePath(rawBasePath);
 
 export default defineConfig({
   base: basePath,

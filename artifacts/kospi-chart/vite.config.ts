@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+import { normalizeViteBasePath } from "./vite-base-path";
 
 const chartRoot = path.resolve(import.meta.dirname);
 
@@ -21,12 +22,13 @@ export default defineConfig(async ({ mode }) => {
     throw new Error(`Invalid PORT value: "${rawPort}"`);
   }
 
-  const basePath = env.BASE_PATH ?? process.env.BASE_PATH;
-  if (!basePath) {
+  const rawBasePath = env.BASE_PATH ?? process.env.BASE_PATH;
+  if (!rawBasePath?.trim()) {
     throw new Error(
       "BASE_PATH environment variable is required but was not provided (set in .env or the shell).",
     );
   }
+  const basePath = normalizeViteBasePath(rawBasePath);
 
   const apiProxyTarget =
     (env.API_PROXY_TARGET ?? process.env.API_PROXY_TARGET)?.replace(

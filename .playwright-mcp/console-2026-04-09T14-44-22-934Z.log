@@ -10,3 +10,24 @@
 [  607564ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=5cfdafa7:17986
 [  607619ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/stocks/kr-index%3AKOSPI/ohlcv?from=2025-10-09&to=2026-04-09&timeframe=D&adjusted=true&limit=220:0
 [  607866ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/stocks/kr-index%3AKOSPI/indicators?from=2025-10-09&to=2026-04-09&timeframe=D&adjusted=true&limit=220:0
+[  776258ms] ReferenceError: today is not defined
+    at KisHome (http://localhost:5173/src/pages/kis-home.tsx?t=1775746639018:109:20)
+    at react-stack-bottom-frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=5cfdafa7:17424:20)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=5cfdafa7:4206:24)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=5cfdafa7:6619:21)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=5cfdafa7:7654:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=5cfdafa7:1485:72)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=5cfdafa7:10868:98)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=5cfdafa7:10728:43)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=5cfdafa7:10711:13)
+    at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=5cfdafa7:10359:46)
+[  776257ms] [WARNING] %s
+
+%s
+ An error occurred in the <KisHome> component. Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries. @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=5cfdafa7:6228
+[  778604ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/stocks/kr-index%3AKOSPI/ohlcv?from=2025-10-09&to=2026-04-09&timeframe=D&adjusted=true&limit=220:0
+[  778604ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/stocks/kr-index%3AKOSPI/indicators?from=2025-10-09&to=2026-04-09&timeframe=D&adjusted=true&limit=220:0
+[ 1603689ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=5cfdafa7:17986
+[ 1603763ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/stocks/kr-index%3AKOSPI/ohlcv?from=2025-10-10&to=2026-04-10&timeframe=D&adjusted=true&limit=220:0
+[ 1603845ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/stocks/kr-index%3AKOSPI/indicators?from=2025-10-10&to=2026-04-10&timeframe=D&adjusted=true&limit=220:0
