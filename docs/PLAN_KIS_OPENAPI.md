@@ -4,12 +4,14 @@
 
 ## 1. 참고 저장소에서 가져올 것
 
-| 구분 | 내용 |
-|------|------|
-| **역할** | 공식 API 스펙이 아니라 **Python 호출 예시·인증 흐름·TR(기능) 단위 샘플** 참고용. 샘플 코드는 별도 공지 없이 바뀔 수 있고, 활용 결과에 대한 책임은 사용자에게 있다는 [저장소 유의사항](https://github.com/koreainvestment/open-trading-api)을 따른다. |
-| **핵심 파일** | `examples_user/kis_auth.py`, `domestic_stock/*`, `overseas_stock/*`, 필요 시 `examples_llm/`의 단일 기능 폴더 |
-| **설정 개념** | 앱키·앱시크릿, **실전(prod) / 모의(vps)**, REST 접근토큰 발급·재발급(호출 제한), WebSocket용 별도 키 |
-| **정본** | API URL·파라미터·응답 형식은 **[KIS Developers 포털](https://apiportal.koreainvestment.com/) 문서**를 기준으로 한다. |
+
+| 구분        | 내용                                                                                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **역할**    | 공식 API 스펙이 아니라 **Python 호출 예시·인증 흐름·TR(기능) 단위 샘플** 참고용. 샘플 코드는 별도 공지 없이 바뀔 수 있고, 활용 결과에 대한 책임은 사용자에게 있다는 [저장소 유의사항](https://github.com/koreainvestment/open-trading-api)을 따른다. |
+| **핵심 파일** | `examples_user/kis_auth.py`, `domestic_stock/`*, `overseas_stock/`*, 필요 시 `examples_llm/`의 단일 기능 폴더                                                                            |
+| **설정 개념** | 앱키·앱시크릿, **실전(prod) / 모의(vps)**, REST 접근토큰 발급·재발급(호출 제한), WebSocket용 별도 키                                                                                                      |
+| **정본**    | API URL·파라미터·응답 형식은 **[KIS Developers 포털](https://apiportal.koreainvestment.com/) 문서**를 기준으로 한다.                                                                               |
+
 
 이 레포는 **pnpm + TypeScript**이므로 Python을 그대로 런타임 의존성으로 두기보다, 샘플과 동일한 **REST 요청 패턴을 Node(`api-server`)에서 구현**하는 것이 목표다.
 
@@ -88,3 +90,4 @@
 
 - [docs/GOALS.md](./GOALS.md) — 제품 구현 목표
 - [README.md](../README.md) — 설치·실행·환경 변수
+

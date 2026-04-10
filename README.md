@@ -59,6 +59,8 @@ cp artifacts/api-server/.env.example artifacts/api-server/.env
 PORT=5173 BASE_PATH=/ pnpm --filter @workspace/kospi-chart dev
 ```
 
+Windows **Git Bash**에서는 `BASE_PATH=/` 가 MSYS 경로 변환으로 `Program Files/Git` 쪽으로 잘못 잡힐 수 있습니다. **`artifacts/kospi-chart/.env`에 `BASE_PATH=/`를 두는 것**을 권장합니다(또는 `BASE_PATH=//` 한 줄). Vite 설정은 이런 오탐 경로를 웹 루트 `/`로 되돌리도록 처리합니다.
+
 Windows PowerShell 예시:
 
 ```powershell
